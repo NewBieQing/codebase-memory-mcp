@@ -39,11 +39,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # macOS arm64: the runner is Apple Silicon, so this is a native build.
+          # macOS arm64: macos-latest has been Apple Silicon since macOS 14, so
+          # this is a native build. Pinned labels like macos-14 get retired and
+          # then fail the whole matrix with "configuration is not supported";
+          # the arch assertion below is what actually guarantees arm64, so the
+          # floating label costs nothing.
           - target: darwin-arm64
             goos: darwin
             goarch: arm64
-            runner: macos-14
+            runner: macos-latest
             build_vars: ""
           # Linux amd64 "portable": STATIC=1 links glibc in, so the binary runs
           # on distros older than the runner's. install.sh only ever asks for
@@ -74,6 +78,15 @@ jobs:
         run: |
           file build/c/codebase-memory-mcp
           ldd build/c/codebase-memory-mcp 2>&1 | grep -qE "not a dynamic executable|statically linked"
+
+      # The asset is named -arm64, so a runner that silently moved to x86_64
+      # must fail here rather than ship a binary that cannot run on the machines
+      # that download it.
+      - name: Verify architecture (macOS)
+        if: matrix.goos == 'darwin'
+        run: |
+          file build/c/codebase-memory-mcp
+          lipo -archs build/c/codebase-memory-mcp | grep -qw arm64
 
       # Stripping and (on macOS) ad-hoc re-signing happen here and nowhere
       # later: package-release.sh refuses to alter the bytes it is handed.
