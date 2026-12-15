@@ -70,8 +70,14 @@ The high-resolution GIFs show CBM Lens Beta on 20 October 2026; the still images
 
 **Install the latest release** (macOS / Linux):
 ```bash
-curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/NewBieQing/codebase-memory-mcp/main/install.sh | bash
 ```
+
+> This fork publishes its own releases through the `Fork Release` workflow and
+> ships two targets: **darwin-arm64** and **linux-amd64-portable**. On any other
+> platform the installer stops with a download error — build from source
+> instead (see [Build from Source](#build-from-source)), or add the target to
+> the matrix in `.github/workflows/fork-release.yml`.
 
 The standard native release includes CBM Lens. Start it after installation with `codebase-memory-mcp daemon start --open --port=9749`. The [Nix packages](#nix-flake) and [source builds](#build-from-source) also offer builds without the UI.
 
